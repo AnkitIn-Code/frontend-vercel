@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
-import axios from 'axios';
+import { axiosInstance, apiUrl } from '../config/api';
 
 const AuthContext = createContext();
 
@@ -15,8 +15,7 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Configure axios to include credentials
-  axios.defaults.withCredentials = true;
+  // axiosInstance already configured with credentials in api.js
 
   useEffect(() => {
     // Check if user is already logged in
@@ -25,7 +24,7 @@ export const AuthProvider = ({ children }) => {
 
   const checkAuth = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/auth/me');
+  const response = await axiosInstance.get('/api/auth/me');
       setUser(response.data);
     } catch (error) {
       setUser(null);
@@ -36,7 +35,7 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     try {
-      const response = await axios.post('http://localhost:5000/api/auth/login', {
+  const response = await axiosInstance.post('/api/auth/login', {
         email,
         password
       });
@@ -56,7 +55,7 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (username, email, password, role) => {
     try {
-      const response = await axios.post('http://localhost:5000/api/auth/register', {
+  const response = await axiosInstance.post('/api/auth/register', {
         username,
         email,
         password
@@ -78,7 +77,7 @@ export const AuthProvider = ({ children }) => {
   // Request editor access (Viewer only)
   const requestEditor = async () => {
     try {
-      const response = await axios.post('http://localhost:5000/api/users/request-editor');
+  const response = await axiosInstance.post('/api/users/request-editor');
       return { success: true, data: response.data };
     } catch (error) {
       return { success: false, error: error.response?.data?.error || 'Request failed' };
@@ -88,7 +87,7 @@ export const AuthProvider = ({ children }) => {
   // Admin: fetch pending editor requests
   const fetchEditorRequests = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/users/editor-requests');
+  const response = await axiosInstance.get('/api/users/editor-requests');
       return { success: true, data: response.data };
     } catch (error) {
       return { success: false, error: error.response?.data?.error || 'Failed to fetch requests' };
@@ -97,7 +96,7 @@ export const AuthProvider = ({ children }) => {
 
   const approveEditorRequest = async (userId) => {
     try {
-      const response = await axios.post(`http://localhost:5000/api/users/editor-requests/${userId}/approve`);
+  const response = await axiosInstance.post(`/api/users/editor-requests/${userId}/approve`);
       return { success: true, data: response.data };
     } catch (error) {
       return { success: false, error: error.response?.data?.error || 'Approve failed' };
@@ -106,7 +105,7 @@ export const AuthProvider = ({ children }) => {
 
   const rejectEditorRequest = async (userId) => {
     try {
-      const response = await axios.post(`http://localhost:5000/api/users/editor-requests/${userId}/reject`);
+  const response = await axiosInstance.post(`/api/users/editor-requests/${userId}/reject`);
       return { success: true, data: response.data };
     } catch (error) {
       return { success: false, error: error.response?.data?.error || 'Reject failed' };
@@ -115,7 +114,7 @@ export const AuthProvider = ({ children }) => {
 
   const logout = async () => {
     try {
-      await axios.post('http://localhost:5000/api/auth/logout');
+  await axiosInstance.post('/api/auth/logout');
     } catch (error) {
       console.error('Logout error:', error);
     } finally {

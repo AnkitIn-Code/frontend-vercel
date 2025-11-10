@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import axios from 'axios';
+import { axiosInstance } from '../config/api';
+
+// Use environment-based API base URL (CRA)
+const API_BASE_URL = process.env.REACT_APP_API_BASE_URL;
 import './PostList.css';
 
 const PostList = () => {
@@ -18,8 +21,7 @@ const PostList = () => {
   const [requestStatus, setRequestStatus] = useState('');
   const [requestFeedback, setRequestFeedback] = useState('');
 
-  // Configure axios
-  axios.defaults.withCredentials = true;
+  // axiosInstance is configured with withCredentials
 
   useEffect(() => {
     fetchPosts();
@@ -33,7 +35,7 @@ const PostList = () => {
 
   const fetchPosts = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/posts');
+  const response = await axiosInstance.get('/api/posts');
       setPosts(response.data);
       setError('');
     } catch (err) {
@@ -50,7 +52,7 @@ const PostList = () => {
     }
 
     try {
-      await axios.delete(`http://localhost:5000/api/posts/${postId}`);
+  await axiosInstance.delete(`/api/posts/${postId}`);
       fetchPosts();
     } catch (err) {
       alert(err.response?.data?.error || 'Failed to delete post');
@@ -65,7 +67,7 @@ const PostList = () => {
 
   const handleSaveEdit = async (postId) => {
     try {
-      await axios.put(`http://localhost:5000/api/posts/${postId}`, {
+  await axiosInstance.put(`/api/posts/${postId}`, {
         title: editTitle,
         content: editContent
       });
@@ -85,7 +87,7 @@ const PostList = () => {
   const handleCreate = async (e) => {
     e.preventDefault();
     try {
-      await axios.post('http://localhost:5000/api/posts', {
+  await axiosInstance.post('/api/posts', {
         title: newTitle,
         content: newContent
       });

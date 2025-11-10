@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { rolePermissions, actionLabels, hasPermission } from '../config/rolesConfig';
+import { apiUrl } from '../config/api';
 import './AdminDashboard.css';
 
 const AdminDashboard = () => {
@@ -16,7 +17,7 @@ const AdminDashboard = () => {
   const loadUsers = () => {
     setLoadingUsers(true);
     setUsersError('');
-    fetch('/api/users', {
+  fetch(apiUrl('/api/users'), {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
